@@ -49,6 +49,13 @@ never resolve to one by accident.
    holding the `.junodrv`, its `.sha256`, and a `meta.json` describing the build.
 4. Publishes it to your repository's own releases, unless you turn `release` off.
 
+The certified pipeline adds one thing to that: it reads your `CHANGELOG.md` — beside the
+package, or at the repo root — and puts the section about the version being published into the
+index row, so a controller can show what changed before deciding whether to install it. Only on
+a tag: a beta is a rolling build of `main` and carries no notes. See
+[Publishing](https://docs.juno.house/publishing) for which updates a house takes on its own and
+which wait to be accepted.
+
 ## Inputs
 
 | Input | Default | Why you would change it |

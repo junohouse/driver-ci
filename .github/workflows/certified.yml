@@ -122,6 +122,13 @@ jobs:
           pattern: pkg-*
           path: ${{ runner.temp }}/packages
 
+      # The driver's own tree, for one file: its CHANGELOG. `junodrv entry` lifts the section
+      # about the version being published into the index row, and that is the only place a
+      # controller can read what changed *before* deciding to install it. In a reusable
+      # workflow this checks out the calling repository at the commit being published, which
+      # is the driver, not driver-ci.
+      - uses: actions/checkout@v5
+
       - uses: dtolnay/rust-toolchain@stable
       - name: Install the packager
         run: |
@@ -205,8 +212,17 @@ jobs:
             # The commit is what "which build is this" means while nothing is released: every
             # driver here tracks `main` and cuts no tags, so the manifest version is whatever
             # somebody last typed and two houses a month apart both read `1.0.0`.
+            # Notes only where there are notes. A driver with no CHANGELOG publishes without
+            # one, and `notes_for` answers empty for a beta whatever the file says — a rolling
+            # build of `main` has no released version for a section to be about.
+            changelog="$(jq -r .package "$meta")/CHANGELOG.md"
+            [ -f "$changelog" ] || changelog=CHANGELOG.md
+            notes=()
+            [ -f "$changelog" ] && notes=(--changelog "$changelog")
+
             junodrv entry "$dir/$artifact" \
               --repo "$GITHUB_REPOSITORY" \
+              "${notes[@]}" \
               --url "$url" \
               --sha256 "$(jq -r .sha256 "$meta")" \
               --version "$(jq -r .version "$meta")" \
