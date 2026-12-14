@@ -123,6 +123,22 @@ Nothing above is required to write or ship a Juno driver. A controller will inst
 `.junodrv` handed to it — it labels the driver *Third-party*, and never auto-updates it. Use
 this workflow to build one, publish it on your own releases, and tell people the URL.
 
+Or have a controller follow the repository. The configurator's **Drivers → GitHub…** links an
+account or one repository; the controller reads the releases this workflow publishes, installs
+what it finds, and keeps it current under the same update rule certified drivers follow — at
+start and hourly. Nothing extra is published for it: the `.junodrv` on the release, and the
+SHA-256 GitHub records for it, are what it reads and checks. Two things to know:
+
+- **An account link finds repositories carrying the `juno-driver` topic.** Add it under the
+  repository's *About* settings. A repository linked by name needs no topic.
+- **A private repository works**, with a fine-grained token that has read-only *Contents* on it,
+  pasted into the same pane. Leave `release` on: the controller reads the repository's own
+  releases.
+
+A linked driver is marked as coming from GitHub, not certified. Core's
+[ARCHITECTURE.md](https://github.com/junohouse/core/blob/main/ARCHITECTURE.md) — "Linked:
+drivers followed from GitHub" — says what is and is not verified.
+
 The documentation for writing one is at [docs.juno.house](https://docs.juno.house).
 
 ## One package or two?
